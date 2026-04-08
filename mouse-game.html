@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Move Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            background: #1a1a1a;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #overlay {
+            position: absolute;
+            z-index: 100;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 24px;
+            cursor: pointer;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background: #ff2e63;
+
+        }
+
+        .start {
+            position: absolute;
+            top: 20px;
+            display: flex;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 25px;
+            border-radius: 10px;
+            color: white;
+            font-size: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+
+        }
+
+        .box {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #4ecca3;
+            border: 3px solid white;
+            border-radius: 12px;
+            display: none;
+            transition: all 0.15s ease-out;
+            cursor: crosshair;
+            box-shadow: 0 0 20px #4ecca3;
+        }
+
+        span {
+            color: #e94560;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="overlay">
+            <h1>AVOID THE bOX</h1>
+            <p>Don't let the cursor touch the green box</p>
+            <button onclick="startgame()">START GAME 🚀 </button>
+
+        </div>
+
+        <div class="start">
+            <div>Score: <span id="score">0</span></div>
+            <div>Timer: <span id="timer">15</span>s</div>
+        </div>
+
+        <div class="box" id="gamebox"></div>
+    </div>
+    <script>
+        const box = document.getElementById("gamebox");
+        const scoredisplay = document.getElementById("score");
+        const timerdisplay = document.getElementById("timer");
+        const overlay = document.getElementById("overlay");
+
+        const startsound = new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3');
+        const touchsound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
+        const gameoversound = new Audio('https://assets.mixkit.co/active_storage/sfx/2570/2570-preview.mp3');
+
+        let count=0;
+        let timeleft=15;
+        let gameinterval;
+
+        function startgame(){
+            overlay.style.display="none";
+            box.style.display="block";
+
+            startsound.play();
+
+            gameinterval=setInterval(() =>{
+                timeleft--;
+                timerdisplay.textContent=timeleft;
+
+                if(timeleft<=0){
+                    endgame();
+                }
+            },1000);
+
+            box.addEventListener("mouseenter",()=>{
+
+                touchsound.currentTime=0;
+                touchsound.play();
+
+                count++;
+                scoredisplay.textContent=count;
+
+                const maxY=window.innerHeight - box.offsetHeight;
+                const maxX=window.innerWidth - box.offsetWidth;
+
+                const randomX=Math.floor(Math.random() * maxX);
+                const randomY=Math.floor(Math.random() * maxY);
+
+                box.style.left=randomX + "px";
+                box.style.top=randomY + "px";
+
+                if(count>5 && box.offsetWidth>30){
+                    box.style.width=(box.offsetWidth - 3) + "px";
+                    box.style.height=(box.offsetHeight - 3) + "px";
+                }
+
+
+
+            });
+
+        }
+            function endgame() {
+            clearInterval(gameinterval);
+            box.style.display = "none";
+            
+            // Game Over Sound
+            gameoversound.play();
+
+            setTimeout(() => {
+                alert("GAME OVER! 🔥\nYour Score: " + count);
+                location.reload(); 
+            }, 500);
+        }
+
+
+    </script>
+</body>
+
+</html>
